@@ -1,0 +1,39 @@
+services:
+  ubuntu1:
+    image: ubuntu:latest
+    container_name: ubuntu1
+    command: >
+      bash -c "apt-get update &&
+               apt-get install -y iputils-ping &&
+               sleep infinity"
+    networks:
+      rede-local-ovs:
+        ipv4_address: 192.168.10.241
+
+  ubuntu2:
+    image: ubuntu:latest
+    container_name: ubuntu2
+    command: >
+      bash -c "apt-get update &&
+               apt-get install -y iputils-ping &&
+               sleep infinity"
+    networks:
+      rede-local-ovs:
+        ipv4_address: 192.168.10.242
+
+  ubuntu3:
+    image: ubuntu:latest
+    container_name: ubuntu3
+    command: >
+      bash -c "apt-get update &&
+               apt-get install -y iputils-ping &&
+               sleep infinity"
+    networks:
+      rede-local-ovs:
+        ipv4_address: 192.168.10.243
+
+networks:
+  rede-local-ovs:
+    external: true
+
+    ## esse e a verção antiga 

@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  # Controlador SDN
+  ryu-controller:
+    image: osrg/ryu
+    container_name: ryu_controller
+    command: ryu-manager /app/sdn_controller.py
+    volumes:
+      - ./sdn_controller.py:/app/sdn_controller.py
+    ports:
+      - "6653:6653"
+    network_mode: host # Acessível diretamente pelo OVS no IP do host
+
+  # Container 1
+  ubuntu1:
+    image: ubuntu
+    container_name: ubuntu1
+    command: sleep infinity
+    depends_on:
+      - ryu-controller
+    networks:
+      rede-local-ovs:
+        ipv4_address: 192.168.10.105
+
+  # Container 2
+  ubuntu2:
+    image: ubuntu
+    container_name: ubuntu2
+    command: sleep infinity
+    depends_on:
+      - ryu-controller
+    networks:
+      rede-local-ovs:
+        ipv4_address: 192.168.10.106
+
+  # Container 3
+  ubuntu3:
+    image: ubuntu
+    container_name: ubuntu3
+    command: sleep infinity
+    depends_on:
+      - ryu-controller
+    networks:
+      rede-local-ovs:
+        ipv4_address: 192.168.10.107
+
+networks:
+  rede-local-ovs:
+    driver: macvlan
+    driver_opts:
+      parent: br0
+    ipam:
+      config:
+        - subnet: 192.168.10.0/24
+          gateway: 192.168.10.1
