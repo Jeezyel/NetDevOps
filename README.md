@@ -50,3 +50,45 @@ sudo docker network create -d macvlan \
   --subnet=192.168.10.0/24 \
   --gateway=192.168.10.1 \
   -o parent=br0 rede-local-ovs
+
+# comandos da configuração e instalação da IA
+
+curl -fsSL https://ollama.com/install.sh | sh
+
+systemctl status ollama
+sudo systemctl edit ollama
+sudo systemctl edit ollama.service
+sudo nano /etc/systemd/system/ollama.service
+sudo rm -rf /etc/systemd/system/ollama.service.d
+sudo systemctl daemon-reload
+sudo systemctl restart ollama
+
+journalctl -u ollama -e --no-pager
+sudo journalctl -u ollama -n 20 --no-pager
+ss -tulpn | grep 11434
+ss -tlnp | grep ollama
+sudo ufw allow 11434/tcp
+export OLLAMA_HOST="http://192.168.10.114:11434"
+
+mkdir -p /home/jeezyelserver/Ollama
+sudo chown -R ollama:ollama /home/jeezyelserver/Ollama
+sudo chmod -R 777 /home/jeezyelserver/Ollama
+sudo chmod o+rx /home/jeezyelserver
+
+ollama list
+ollama pull lfm2.5-thinking:latest
+
+ollama run llama3.2
+ollama run lfm2.5-thinking:latest
+
+curl http://localhost:11434/api/generate -d '{
+  "model": "lfm2.5-thinking:latest",
+  "prompt": "Why is the sky blue?",
+  "stream": true
+}' | jq -r '.response'
+
+curl http://localhost:11434/api/generate -d '{
+  "model": "lfm2.5-thinking:latest",
+  "prompt": "Why is the sky blue?",
+  "stream": false
+}' | jq -r '.response'
